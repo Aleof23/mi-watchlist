@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist de Aleof23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a projectionist's ledger. Big condensed year numerals down the left margin, one film per ruled row, decade histogram as the film-strip index. */
+:root {
+  --bg: #eceee9;
+  --surface: #f6f7f4;
+  --ink: #13181b;
+  --muted: #5d676b;
+  --rule: #cdd2cc;
+  --accent: #d12a3a;
+  --accent-ink: #ffffff;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1416;
+    --surface: #161c1f;
+    --ink: #e9ecea;
+    --muted: #8d9a9e;
+    --rule: #2a3438;
+    --accent: #ff5d6c;
+    --accent-ink: #14090a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1416;
+  --surface: #161c1f;
+  --ink: #e9ecea;
+  --muted: #8d9a9e;
+  --rule: #2a3438;
+  --accent: #ff5d6c;
+  --accent-ink: #14090a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+header { padding: 32px 0 20px; border-bottom: 3px solid var(--ink); }
+.kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+h1 {
+  font-family: var(--display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(48px, 13vw, 104px); line-height: .88; letter-spacing: -.005em;
+  margin: 0; text-wrap: balance;
+}
+h1 span { color: var(--accent); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 18px; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stats b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.strip { margin: 22px 0 6px; }
+.strip-title { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; display:flex; justify-content: space-between; gap: 12px; }
+.bars { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; align-items: end; height: 96px; }
+.bar {
+  appearance: none; border: 0; padding: 0; background: none; cursor: pointer; color: inherit;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; min-width: 0;
+  font-family: var(--mono); font-size: 10px;
+}
+.bar .n { text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.bar .fill { background: var(--ink); opacity: .85; min-height: 2px; transition: background .15s; }
+.bar:hover .fill { background: var(--accent); opacity: 1; }
+.bar[aria-pressed="true"] .fill { background: var(--accent); opacity: 1; }
+.bar[aria-pressed="true"] .n { color: var(--accent); }
+.bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.labels { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; margin-top: 4px; border-top: 1px solid var(--rule); padding-top: 4px; }
+.labels span { font-family: var(--mono); font-size: 10px; color: var(--muted); text-align: center; overflow: hidden; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 14px; }
+.controls input[type="search"], .controls select {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; min-width: 0; height: 44px;
+}
+.controls input[type="search"] { flex: 1 1 220px; }
+.controls select { flex: 0 1 220px; }
+.controls input:focus-visible, .controls select:focus-visible, .btn:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn {
+  font: inherit; font-weight: 600; font-size: 15px; height: 44px; padding: 0 16px; cursor: pointer;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 4px;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.status { display:flex; flex-wrap: wrap; gap: 8px 14px; align-items:center; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 4px; min-height: 24px; }
+.status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+.pick {
+  display: none; margin: 8px 0 18px; padding: 16px 18px; border: 2px solid var(--accent); background: var(--surface);
+  grid-template-columns: auto 1fr auto; gap: 8px 16px; align-items: center;
+}
+.pick.show { display: grid; }
+.pick .y { font-family: var(--display); font-weight: 900; font-size: 56px; line-height: .9; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pick .t { font-family: var(--display); font-weight: 800; font-size: clamp(28px, 7vw, 44px); line-height: 1; text-transform: uppercase; overflow-wrap: anywhere; }
+.pick .l { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 520px) { .pick { grid-template-columns: 1fr; } }
+
+ul.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.row {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+  padding: 10px 0; border-bottom: 1px solid var(--rule);
+}
+.row .yr { font-family: var(--display); font-weight: 800; font-size: 40px; line-height: .9; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.row .tt { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.row .tt a { color: inherit; text-decoration: none; }
+.row .tt a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.row .dt { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; }
+.row.new .tt::after { content: "NUEVA"; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; margin-left: 8px; padding: 2px 5px; background: var(--accent); color: var(--accent-ink); vertical-align: 2px; }
+@media (max-width: 520px) {
+  .row { grid-template-columns: 58px minmax(0, 1fr); }
+  .row .yr { font-size: 32px; }
+  .row .dt { grid-column: 2; text-align: left; margin-top: -6px; }
+}
+.empty { padding: 40px 0; text-align: center; color: var(--muted); }
+footer { margin-top: 28px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+footer a { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">Letterboxd · quiero ver</p>
+    <h1>Watchlist de <span>Aleof23</span></h1>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="strip" aria-label="Películas por década">
+    <div class="strip-title"><span>Por década</span><span id="stripHint">Toca una barra para filtrar</span></div>
+    <div class="bars" id="bars"></div>
+    <div class="labels" id="labels"></div>
+  </section>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="Buscar título o año" aria-label="Buscar título o año" autocomplete="off">
+    <select id="sort" aria-label="Ordenar">
+      <option value="added-desc">Añadidas: más recientes</option>
+      <option value="added-asc">Añadidas: más antiguas</option>
+      <option value="year-desc">Año: más nuevas</option>
+      <option value="year-asc">Año: más antiguas</option>
+      <option value="title">Título A–Z</option>
+    </select>
+    <button class="btn" id="rand" type="button">Una al azar</button>
+  </div>
+
+  <div class="pick" id="pick" aria-live="polite">
+    <div class="y" id="pickY"></div>
+    <div><div class="t" id="pickT"></div><div class="l" id="pickD"></div></div>
+    <button class="btn ghost" id="again" type="button">Otra</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <ul class="list" id="list"></ul>
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  var META = JSON.parse(document.getElementById("data").textContent);
+  var films = META.films;
+  var NEW_DAYS = 14;
+  var maxDate = films.reduce(function (m, f) { return f.d > m ? f.d : m; }, "");
+  var state = { q: "", sort: "added-desc", decade: null };
+
+  var MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  function fmt(d) { var p = d.split("-"); return +p[2] + " " + MES[+p[1]-1] + " " + p[0]; }
+  function norm(s) { return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function dayNum(d) { return Math.floor(Date.parse(d + "T00:00:00Z") / 86400000); }
+  films.forEach(function (f) { f.k = norm(f.t) + " " + f.y; });
+
+  // Decades
+  var decades = [];
+  for (var d = 1900; d <= 2020; d += 10) decades.push(d);
+  var counts = {};
+  decades.forEach(function (d) { counts[d] = 0; });
+  films.forEach(function (f) { var dd = Math.floor(f.y / 10) * 10; if (counts[dd] != null) counts[dd]++; });
+  var maxC = Math.max.apply(null, decades.map(function (d) { return counts[d]; }));
+  var barsEl = document.getElementById("bars"), labelsEl = document.getElementById("labels");
+  decades.forEach(function (d) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "bar"; b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "Década de " + d + ": " + counts[d] + " películas");
+    var n = document.createElement("div"); n.className = "n"; n.textContent = counts[d] || "";
+    var fl = document.createElement("div"); fl.className = "fill";
+    fl.style.height = counts[d] ? Math.max(3, Math.round(counts[d] / maxC * 70)) + "px" : "2px";
+    if (!counts[d]) fl.style.opacity = ".25";
+    b.appendChild(n); b.appendChild(fl);
+    b.addEventListener("click", function () {
+      state.decade = state.decade === d ? null : d; render();
+    });
+    b.dataset.d = d;
+    barsEl.appendChild(b);
+    var l = document.createElement("span"); l.textContent = "’" + String(d).slice(2); labelsEl.appendChild(l);
+  });
+
+  var yrs = films.map(function (f) { return f.y; });
+  var minY = Math.min.apply(null, yrs), maxY = Math.max.apply(null, yrs);
+  var statsEl = document.getElementById("stats");
+  var oldest = films.filter(function (f) { return f.y === minY; })[0];
+  statsEl.innerHTML = "<span><b>" + films.length + "</b> películas</span>" +
+    "<span>de <b>" + minY + "</b> a <b>" + maxY + "</b></span>" +
+    "<span>exportada el <b>" + fmt(META.exported) + "</b></span>";
+
+  var listEl = document.getElementById("list"), statusEl = document.getElementById("status");
+
+  function visible() {
+    var q = norm(state.q.trim());
+    var out = films.filter(function (f) {
+      if (state.decade != null && Math.floor(f.y / 10) * 10 !== state.decade) return false;
+      return !q || f.k.indexOf(q) !== -1;
+    });
+    var s = state.sort;
+    out.sort(function (a, b) {
+      if (s === "added-desc") return a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i;
+      if (s === "added-asc") return a.d < b.d ? -1 : a.d > b.d ? 1 : a.i - b.i;
+      if (s === "year-desc") return b.y - a.y || a.t.localeCompare(b.t);
+      if (s === "year-asc") return a.y - b.y || a.t.localeCompare(b.t);
+      return a.t.localeCompare(b.t, "es");
+    });
+    return out;
+  }
+
+  var current = [];
+  function render() {
+    current = visible();
+    Array.prototype.forEach.call(barsEl.children, function (b) {
+      b.setAttribute("aria-pressed", String(state.decade === +b.dataset.d));
+    });
+    listEl.textContent = "";
+    var frag = document.createDocumentFragment();
+    var today = dayNum(maxDate);
+    current.forEach(function (f) {
+      var li = document.createElement("li");
+      li.className = "row" + (today - dayNum(f.d) <= NEW_DAYS - 1 ? " new" : "");
+      var y = document.createElement("div"); y.className = "yr"; y.textContent = f.y;
+      var t = document.createElement("div"); t.className = "tt";
+      var a = document.createElement("a"); a.href = f.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = f.t;
+      a.title = "Abrir en Letterboxd";
+      t.appendChild(a);
+      var dt = document.createElement("div"); dt.className = "dt"; dt.textContent = "añadida " + fmt(f.d);
+      li.appendChild(y); li.appendChild(t); li.appendChild(dt);
+      frag.appendChild(li);
+    });
+    listEl.appendChild(frag);
+    if (!current.length) {
+      var e = document.createElement("li"); e.className = "empty"; e.textContent = "Ninguna película coincide con esa búsqueda."; listEl.appendChild(e);
+    }
+    statusEl.textContent = "";
+    var span = document.createElement("span");
+    span.textContent = current.length === films.length ? "Mostrando las " + films.length + " películas" : "Mostrando " + current.length + " de " + films.length;
+    statusEl.appendChild(span);
+    if (state.decade != null || state.q) {
+      var c = document.createElement("button"); c.type = "button"; c.textContent = "Quitar filtros";
+      c.addEventListener("click", function () { state.q = ""; state.decade = null; document.getElementById("q").value = ""; render(); });
+      statusEl.appendChild(c);
+    }
+  }
+
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value; render(); });
+  document.getElementById("sort").addEventListener("change", function (e) { state.sort = e.target.value; render(); });
+
+  var pickEl = document.getElementById("pick");
+  function pick() {
+    var pool = current.length ? current : films;
+    var f = pool[Math.floor(Math.random() * pool.length)];
+    document.getElementById("pickY").textContent = f.y;
+    var t = document.getElementById("pickT"); t.textContent = "";
+    var a = document.createElement("a"); a.href = f.u; a.target = "_blank"; a.rel = "noopener"; a.textContent = f.t; a.style.color = "inherit"; a.style.textDecoration = "none";
+    t.appendChild(a);
+    document.getElementById("pickD").textContent = "Elegida entre " + pool.length + " · añadida " + fmt(f.d) + " · toca el título para abrirla en Letterboxd";
+    pickEl.classList.add("show");
+  }
+  document.getElementById("rand").addEventListener("click", pick);
+  document.getElementById("again").addEventListener("click", pick);
+
+  document.getElementById("foot").innerHTML = 'Datos exportados de <a href="https://letterboxd.com/aleof23/watchlist/" target="_blank" rel="noopener">letterboxd.com/aleof23</a>. «Nueva» marca lo añadido en los últimos ' + NEW_DAYS + ' días.';
+
+  render();
+})();
+</script>
+</body>
+</html>
