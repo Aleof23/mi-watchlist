@@ -1,3 +1,6 @@
 # Watchlist de Aleof23
 
-Para actualizar la web: exporta tus datos de Letterboxd (Ajustes > Datos), saca `watchlist.csv` del ZIP y súbelo aquí reemplazando el actual. GitHub regenera y publica la web en 1-2 minutos.
+- La web se regenera cada día (06:00 UTC), al subir cambios, o a mano en Actions > Publicar web > Run workflow.
+- `sync.py` intenta leer tu watchlist de Letterboxd. Si no puede, usa `watchlist.csv`.
+- `enrich.py` añade pósters, notas y plataformas (necesita el secreto TMDB_API_KEY).
+- Para actualizar a mano: exporta tus datos de Letterboxd y reemplaza `watchlist.csv`.
