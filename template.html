@@ -405,12 +405,29 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
     st.appendChild(el("span", null, current.length === films.length ? "Mostrando las " + films.length + " películas" : "Mostrando " + current.length + " de " + films.length));
     var n = activeCount(); $("fbtn").textContent = n ? "Filtros (" + n + ")" : "Filtros";
     if (n || state.q) { var c = el("button", null, "Quitar filtros"); c.type = "button"; c.addEventListener("click", clearFilters); st.appendChild(c); }
-    var cp = el("button", null, "Copiar esta lista"); cp.type = "button";
+    var cp = el("button", null, "Copiar para pedir recomendaciones"); cp.type = "button";
     cp.addEventListener("click", function () {
-      var txt = current.map(function (f) { return f.t + " (" + f.y + ")"; }).join("\n");
-      try { navigator.clipboard.writeText(txt).then(function () { cp.textContent = "Copiada"; }, function () { cp.textContent = "No se pudo copiar"; }); } catch (e) { cp.textContent = "No se pudo copiar"; }
+      var lines = current.map(function (f) {
+        var p = [f.t + " (" + f.y + ")"];
+        if (f.r) p.push(dur(f.r)); if (f.dr && f.dr.length) p.push("dir. " + f.dr.join(", ")); if (f.g && f.g.length) p.push(f.g.join("/"));
+        var rl = rlabel(f); if (rl) p.push(rl); if (f.pf && f.pf.length) p.push("en " + f.pf.join(", "));
+        return "- " + p.join(" · ");
+      });
+      var txt = "Esta es mi watchlist de Letterboxd" + (current.length === films.length ? "" : " con los filtros que he aplicado") + " (" + current.length + " películas). Recomiéndame cuáles ver primero y por qué:\n\n" + lines.join("\n");
+      try { navigator.clipboard.writeText(txt).then(function () { cp.textContent = "Copiada (" + current.length + ")"; }, function () { cp.textContent = "No se pudo copiar"; }); } catch (e) { cp.textContent = "No se pudo copiar"; }
     });
     st.appendChild(cp);
+    var dl = el("button", null, "Descargar CSV"); dl.type = "button";
+    dl.addEventListener("click", function () {
+      function q(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+      var rows = [["Título", "Año", "Duración (min)", "Director", "Géneros", "Nota Letterboxd", "Nota TMDB", "Plataformas España", "Añadida", "Letterboxd"].join(",")];
+      current.forEach(function (f) { rows.push([f.t, f.y, f.r, (f.dr || []).join("; "), (f.g || []).join("; "), f.lb, f.tm, (f.pf || []).join("; "), f.d, f.u].map(q).join(",")); });
+      try {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + rows.join("\n")], { type: "text/csv;charset=utf-8" }));
+        a.download = "watchlist-filtrada.csv"; document.body.appendChild(a); a.click(); a.remove();
+      } catch (e) { dl.textContent = "No se pudo descargar"; }
+    });
+    st.appendChild(dl);
     renderTiles();
   }
   function renderTiles() {
